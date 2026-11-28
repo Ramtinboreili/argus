@@ -47,6 +47,7 @@ scripts/
   repository-inventory.py   deterministic read-only inventory (JSON/Markdown)
   validate-diagrams.py      Mermaid structural check (+ mmdc if already installed)
   validate-documentation.py links, file refs, placeholders, secrets, duplicate IDs, diagram consistency
+  build-single-document.py  merges all docs into one ARCHITECTURE-FULL.md
   validate-skill.py         checks this skill's own structure
 ```
 
@@ -54,6 +55,7 @@ scripts/
 ```
 docs/architecture/
 ├── README.md
+├── ARCHITECTURE-FULL.md   ← single consolidated file (always generated)
 ├── 01-overview/        project-overview, technology-stack, repository-structure, service-inventory
 ├── 02-architecture/    system-context, software-architecture, component-architecture, data-flow, sequence-diagrams
 ├── 03-deployment/      docker-architecture, docker-compose, kubernetes-architecture, infrastructure-requirements
@@ -71,6 +73,7 @@ Scratch state lives in `.argus/` (inventory, progress); add it to `.gitignore` i
 python3 scripts/repository-inventory.py . --output .argus/inventory.json --markdown .argus/inventory.md
 python3 scripts/validate-diagrams.py docs/architecture
 python3 scripts/validate-documentation.py docs/architecture --repo-root .
+python3 scripts/build-single-document.py docs/architecture   # -> docs/architecture/ARCHITECTURE-FULL.md
 python3 scripts/validate-skill.py
 ```
 

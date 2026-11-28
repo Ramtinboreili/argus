@@ -45,7 +45,7 @@ def main():
         dns[:] = sorted(d for d in dns if not d.startswith("."))
         for fn in sorted(fns):
             p = os.path.join(dp, fn)
-            (mds if fn.endswith(".md") else mmds if fn.endswith(".mmd") else []).append(p)
+            (mds if fn.endswith(".md") and fn != "ARCHITECTURE-FULL.md" else mmds if fn.endswith(".mmd") else []).append(p)
     rel = lambda p: os.path.relpath(p, docs)
     if not os.path.isfile(os.path.join(docs, "README.md")):
         E("README.md", 0, "missing documentation index README.md")

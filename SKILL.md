@@ -70,9 +70,16 @@ Follow `references/engineering-assessment.md`. Findings have stable IDs, severit
 python3 $ARGUS_HOME/scripts/validate-diagrams.py docs/architecture
 python3 $ARGUS_HOME/scripts/validate-documentation.py docs/architecture --repo-root .
 ```
-Fix reported errors. If Mermaid CLI (`mmdc`) is absent the script performs structural checks only — say so; never install it. Also manually check: diagram↔doc consistency, no unsupported components, coverage vs inventory.
+Fix reported errors (validators ignore the generated `ARCHITECTURE-FULL.md`). If Mermaid CLI (`mmdc`) is absent the script performs structural checks only — say so; never install it. Also manually check: diagram↔doc consistency, no unsupported components, coverage vs inventory.
 
-### Phase 8 — Final report
+### Phase 8 — Single-file edition + final report
+After validation passes (fix errors first), always build the consolidated file:
+```
+python3 $ARGUS_HOME/scripts/build-single-document.py docs/architecture
+```
+This writes `docs/architecture/ARCHITECTURE-FULL.md`: one self-contained Markdown file (TOC, every document in order, links rewritten to anchors, orphan diagrams in an appendix). Never hand-edit it; regenerate after any doc change. Link it from `docs/architecture/README.md` and give the user its path in the final message. If the user asked for a different location/name, pass `--output`.
+
+### Final report
 Use `templates/final-report.md`: architecture summary, documents and diagrams generated, findings summary, unknowns, limitations, analysis coverage, validation results (including checks that could not run). Write it to `docs/architecture/08-assessment/` or the chat, whichever the user wants; default: chat summary + file.
 
 ## Update mode (docs already exist)

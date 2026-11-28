@@ -111,6 +111,8 @@ def main():
                 txt = open(p, encoding="utf-8").read()
             except (OSError, UnicodeDecodeError):
                 continue
+            if fn == "ARCHITECTURE-FULL.md":
+                continue
             if fn.endswith(".mmd"):
                 items.append((rel, 1, txt))
             elif fn.endswith(".md"):
