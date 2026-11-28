@@ -1,17 +1,45 @@
 # Argus
 
-A Claude Code skill that reverse-engineers a repository and produces evidence-based architecture documentation, diagrams and a senior-level engineering assessment. It is read-only with respect to application source.
+A Claude Code skill that reverse-engineers a repository and produces evidence-based architecture documentation, diagrams, a senior-level engineering assessment, and one consolidated Markdown file. It is read-only with respect to application source.
+
+## Requirements
+- [Claude Code](https://claude.com/claude-code)
+- Python 3.8+ (only for the helper scripts; standard library only, nothing to `pip install`)
+- `git` (only for the one-line install or cloning)
+- Optional: Mermaid CLI (`mmdc`) for full diagram syntax checks. Argus never installs it for you.
 
 ## Install
 
-This directory *is* the skill (`SKILL.md` at the root). Make it discoverable by Claude Code with either:
-
+### Option A — one line (macOS / Linux / WSL)
 ```bash
-# personal (all projects)
-ln -s /home/ramtin/Documents/argus ~/.claude/skills/argus
-# or per project
-ln -s /home/ramtin/Documents/argus <project>/.claude/skills/argus
+curl -fsSL https://raw.githubusercontent.com/Ramtinboreili/argus/main/install.sh | bash
 ```
+
+### Option B — clone and run the installer
+```bash
+git clone https://github.com/Ramtinboreili/argus.git
+cd argus
+./install.sh                 # for your user  -> ~/.claude/skills/argus
+./install.sh --project .     # only for the current project -> ./.claude/skills/argus (commit it to share with your team)
+./install.sh --link          # symlink instead of copy (development: edits apply instantly)
+```
+
+### Option C — manual (any OS, including Windows)
+Copy these items into `~/.claude/skills/argus/` (Windows: `%USERPROFILE%\.claude\skills\argus\`), or `<project>/.claude/skills/argus/` for one project:
+`SKILL.md`, `references/`, `templates/`, `scripts/`.
+
+### Verify
+Restart Claude Code (or open a new session) and type `/argus`. Or check the files:
+```bash
+python3 ~/.claude/skills/argus/scripts/validate-skill.py
+```
+
+### Update / uninstall
+```bash
+git pull && ./install.sh          # update (replaces only a previous Argus install)
+./install.sh --uninstall          # remove (add --project DIR for a project install)
+```
+The installer never overwrites a folder that isn't the Argus skill, never touches other skills or your settings, and honors `CLAUDE_CONFIG_DIR` if you set it.
 
 ## Invoke
 
