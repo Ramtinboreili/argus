@@ -14,6 +14,7 @@ Default output: DOCS_DIR/ARCHITECTURE-FULL.md
 import argparse, os, re, sys, datetime
 
 OUT_NAME = "ARCHITECTURE-FULL.md"
+FOOTER = "<sub>#made with Argus</sub>"
 FENCE = re.compile(r"^(```|~~~)")
 LINK = re.compile(r"(?<!!)(\[[^\]]*\]\()([^)\s#]*)(#[^)\s]*)?(\))")
 
@@ -103,7 +104,7 @@ def main():
         parts.append("- [Appendix: additional diagrams](#appendix-diagrams)")
     parts.append("")
     for r in mds:
-        body = rewrite_links(demote(texts[r].strip()), r, known)
+        body = rewrite_links(demote(re.sub(r"\n*(?:---\s*\n)?\s*" + re.escape(FOOTER) + r"\s*$", "", texts[r].strip())), r, known)
         parts += ["", "---", "", f'<a id="{sid(r)}"></a>', f"<!-- source: {r} -->", "", body, ""]
     if orphan:
         parts += ["", "---", "", '<a id="appendix-diagrams"></a>', "", "## Appendix: additional diagrams", ""]
@@ -112,7 +113,7 @@ def main():
             parts += [f"### `{r}`", "", "```mermaid", src, "```", ""]
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(parts).rstrip() + "\n")
+        f.write("\n".join(parts).rstrip() + "\n\n---\n" + FOOTER + "\n")
     print(f"wrote {out_path}: {len(mds)} documents, {len(orphan)} appended diagram(s)")
 
 

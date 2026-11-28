@@ -37,6 +37,7 @@ Add confidence (High/Medium/Low) to inferences and findings. Details: `reference
 Keep a progress record at `.argus/progress.md` (analyzed files/dirs, open questions, module activation). Add `.argus/` only to the docs scope; mention it to the user and never commit it automatically.
 
 ### Phase 0 — Setup
+- **Ask for the output format first.** As soon as `/argus` starts, if the user's request did not already name a format, call `AskUserQuestion` (multiSelect) with: **Markdown (default)** — individual docs + `ARCHITECTURE-FULL.md`; **HTML** — styled single-page site (`ARCHITECTURE-FULL.html`); **DOCX** — Word file; **PDF**. Add "Other" handling (e.g. a Claude Docs / Google Docs connector, if the host offers one) through the free-text answer. Markdown is always produced as the source for the other formats. If the question tool is unavailable (non-interactive), default to Markdown and say so.
 - Confirm target root (default: cwd) and scope. Check if `docs/architecture/` exists → **Update mode** (below).
 - Run `python3 $ARGUS_HOME/scripts/repository-inventory.py <root> --output .argus/inventory.json --markdown .argus/inventory.md`. Deterministic, read-only; detects languages, manifests, entry-point candidates, container/K8s/CI/IaC/AI/ML signals, env-var declarations (names only), secret-bearing file locations, excluded dirs.
 
@@ -72,15 +73,29 @@ python3 $ARGUS_HOME/scripts/validate-documentation.py docs/architecture --repo-r
 ```
 Fix reported errors (validators ignore the generated `ARCHITECTURE-FULL.md`). If Mermaid CLI (`mmdc`) is absent the script performs structural checks only — say so; never install it. Also manually check: diagram↔doc consistency, no unsupported components, coverage vs inventory.
 
-### Phase 8 — Single-file edition + final report
+### Phase 8 — Single-file edition, export + final report
 After validation passes (fix errors first), always build the consolidated file:
 ```
 python3 $ARGUS_HOME/scripts/build-single-document.py docs/architecture
 ```
 This writes `docs/architecture/ARCHITECTURE-FULL.md`: one self-contained Markdown file (TOC, every document in order, links rewritten to anchors, orphan diagrams in an appendix). Never hand-edit it; regenerate after any doc change. Link it from `docs/architecture/README.md` and give the user its path in the final message. If the user asked for a different location/name, pass `--output`.
 
+Then export each additional format the user chose:
+```
+python3 $ARGUS_HOME/scripts/export-document.py docs/architecture/ARCHITECTURE-FULL.md --format html   # built in
+python3 $ARGUS_HOME/scripts/export-document.py docs/architecture/ARCHITECTURE-FULL.md --format docx   # needs pandoc already installed
+python3 $ARGUS_HOME/scripts/export-document.py docs/architecture/ARCHITECTURE-FULL.md --format pdf    # needs pandoc + PDF engine already installed
+```
+Exit code 3 means the converter is missing: do not install it. Use another available route (e.g. an installed docx/pdf skill, working from the Markdown) or tell the user plainly which format could not be produced and offer HTML (printable to PDF).
+
 ### Final report
 Use `templates/final-report.md`: architecture summary, documents and diagrams generated, findings summary, unknowns, limitations, analysis coverage, validation results (including checks that could not run). Write it to `docs/architecture/08-assessment/` or the chat, whichever the user wants; default: chat summary + file.
+
+## Session operations log
+Keep `.argus/ops-log.md` during the session. Record every operational task done or observed: each extra command the user authorized (kubectl/docker/helm/tests…), each piece of runtime output the user pasted, with time, redacted command, who authorized it, target, exit status, outcome. Never log secret values. At Phase 5, if the log has entries, generate `07-operations/session-operations-log.md` from `templates/session-operations-log.md`, link it from the index, and use it only as **Runtime-supplied / point-in-time** evidence (never as proof of current state). If nothing operational happened, create no such document.
+
+## Document frame and footer
+Every generated document (and the full file) uses the standard frame: title, metadata table (project, date, commit, scope, status), evidence-label note, body, then a final rule and the small footer tag `<sub>#made with Argus</sub>` as the very last line. The single-file build keeps one footer at the end; the HTML export renders it as a small tag. Do not omit it; do not add it more than once per file.
 
 ## Update mode (docs already exist)
 1. Read existing docs; build a map: doc → claims → source references.

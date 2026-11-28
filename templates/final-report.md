@@ -35,3 +35,6 @@ Excluded paths: <list>
 Checks not performed: <e.g. Mermaid CLI not installed>
 
 ## 9. Documentation Conflicts / Outdated Items (update mode)
+
+---
+<sub>#made with Argus</sub>

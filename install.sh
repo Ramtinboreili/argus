@@ -75,9 +75,13 @@ if [ "$MODE" = "link" ]; then
   ln -s "$SRC" "$DEST"; echo "Linked $DEST -> $SRC"
 else
   mkdir -p "$DEST"
-  for item in SKILL.md README.md LICENSE references templates scripts; do
+  for item in SKILL.md README.md LICENSE VERSION references templates scripts; do
     [ -e "$SRC/$item" ] && cp -R "$SRC/$item" "$DEST/"
   done
+  # install record used by upgrade.sh
+  { echo "version=$(cat "$SRC/VERSION" 2>/dev/null || echo unknown)"
+    echo "commit=$(git -C "$SRC" rev-parse HEAD 2>/dev/null || echo unknown)"
+    echo "repo=$REPO_URL"; } > "$DEST/.argus-install"
   find "$DEST" -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
   chmod +x "$DEST"/scripts/*.py 2>/dev/null || true
   echo "Installed to $DEST"

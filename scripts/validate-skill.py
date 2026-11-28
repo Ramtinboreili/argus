@@ -18,7 +18,7 @@ req = {"references": "repository-analysis software-architecture docker-analysis 
 for sub, names in req.items():
     for n in names:
         if not os.path.isfile(os.path.join(d, sub, n + ".md")): errs.append(f"missing {sub}/{n}.md")
-for s in ("repository-inventory", "validate-diagrams", "validate-documentation", "validate-skill", "build-single-document"):
+for s in ("repository-inventory", "validate-diagrams", "validate-documentation", "validate-skill", "build-single-document", "export-document"):
     if not os.path.isfile(os.path.join(d, "scripts", s + ".py")): errs.append(f"missing scripts/{s}.py")
 for ref in set(re.findall(r"`((?:references|templates|scripts)/[\w.-]+)`", t)):
     if not os.path.exists(os.path.join(d, ref)): errs.append(f"SKILL.md references missing {ref}")

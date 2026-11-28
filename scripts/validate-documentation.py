@@ -66,6 +66,8 @@ def main():
         r = rel(p); no_code = FENCE.sub(lambda m: "\n" * m.group(0).count("\n"), t)
         if len(re.sub(r"\s+", "", re.sub(r"^#.*$|^>.*$", "", no_code, flags=re.M))) < 80 and os.path.basename(p) != "README.md":
             W(r, 0, "document is nearly empty (no empty docs for absent technologies)")
+        if t.rstrip().splitlines()[-1:] != ["<sub>#made with Argus</sub>"]:
+            W(r, 0, "missing final footer line '<sub>#made with Argus</sub>'")
         for m in PLACEHOLDER.finditer(t):
             E(r, t.count("\n", 0, m.start()) + 1, f"unfilled template placeholder: {m.group(0)[:40]}")
         for m in LINK.finditer(no_code):
